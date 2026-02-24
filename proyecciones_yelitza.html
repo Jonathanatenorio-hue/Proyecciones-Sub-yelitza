@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyección de Ventas — Sub Yelitza</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#475569;--dim:#94a3b8;--accent:#ea580c;--accent-light:#f97316;--accent-bg:#fff7ed;--orange:#ea580c;--green:#16a34a;--red:#dc2626;--yellow:#ca8a04;--purple:#7c3aed;--shadow:0 1px 3px rgba(0,0,0,0.07);--shadow-lg:0 4px 14px rgba(0,0,0,0.06)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.container{max-width:1200px;margin:0 auto;padding:24px 20px}
+.upload-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center}
+.upload-screen h1{font-size:32px;font-weight:800;color:var(--accent);margin-bottom:8px}
+.upload-screen p{color:var(--muted);font-size:15px;margin-bottom:36px}
+.drop-zone{width:480px;max-width:90vw;padding:60px 40px;border:2.5px dashed var(--accent-light);border-radius:20px;background:var(--accent-bg);cursor:pointer;transition:all .3s}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:#fed7aa;transform:translateY(-2px);box-shadow:0 8px 24px rgba(234,88,12,.12)}
+.drop-zone .icon{font-size:48px;margin-bottom:16px}.drop-zone h3{font-size:18px;font-weight:700;color:var(--accent);margin-bottom:6px}.drop-zone span{font-size:13px;color:var(--muted)}.drop-zone input{display:none}
+.upload-note{margin-top:20px;font-size:12px;color:var(--dim);max-width:420px;line-height:1.6}
+.hist-note{margin-top:16px;padding:12px 20px;background:#fff;border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--muted)}.hist-note strong{color:var(--accent)}
+.loading{text-align:center;padding:80px 20px}.spinner{width:48px;height:48px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 20px}@keyframes spin{to{transform:rotate(360deg)}}
+.header{text-align:center;margin-bottom:28px}.header-card{display:inline-block;background:#fff;border-radius:16px;padding:18px 36px;box-shadow:var(--shadow-lg);border:1px solid var(--border)}.header-card h1{font-size:24px;font-weight:800;color:var(--accent)}.header-card p{color:var(--muted);font-size:13px;margin-top:5px}
+.top-bar{position:fixed;top:0;right:0;left:0;z-index:100;display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:rgba(245,247,250,.92);backdrop-filter:blur(8px)}
+.top-btn{background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 16px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);box-shadow:var(--shadow);transition:all .2s}.top-btn:hover{color:var(--accent);border-color:var(--accent-light)}.top-btn.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-light)}
+.scenarios{display:flex;justify-content:center;gap:10px;margin-bottom:22px;flex-wrap:wrap}.sc-btn{padding:10px 24px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;border:1px solid var(--border);background:#fff;color:var(--muted);box-shadow:var(--shadow);transition:all .2s}.sc-btn.active{border-width:2px}.sc-btn small{display:block;font-size:10px;font-weight:500;margin-top:2px;opacity:.7}
+.info-pills{display:flex;justify-content:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}.pill{background:#fff;padding:6px 14px;border-radius:8px;border:1px solid var(--border);font-size:11px;color:var(--muted)}.pill strong{color:var(--text)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}.kpi{border-radius:12px;padding:14px 16px;border-left:4px solid;box-shadow:var(--shadow)}.kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:600;letter-spacing:.5px}.kpi-value{font-size:22px;font-weight:800;margin-top:4px}.kpi-sub{font-size:10px;color:var(--dim);margin-top:2px}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:24px}.team-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;box-shadow:var(--shadow);transition:all .2s}.team-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}.team-card.active{border-width:2px}
+.tc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}.tc-name{font-size:14px;font-weight:700}.tc-sub{font-size:11px;color:var(--dim);margin-top:2px}.tc-badge{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:700}
+.tc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tc-stat{border-radius:8px;padding:8px 10px;border:1px solid}.tc-stat-label{font-size:10px;color:var(--muted)}.tc-stat-value{font-size:18px;font-weight:800;margin-top:2px}.tc-stat-sub{font-size:9px;color:var(--dim);margin-top:1px}.tc-footer{margin-top:8px;display:flex;gap:6px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow)}.card h3{font-size:15px;font-weight:700;margin-bottom:2px}.card .subtitle{font-size:11px;color:var(--muted);margin-bottom:14px}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}.chart-wrap{position:relative;height:300px}.mb-24{margin-bottom:24px}
+.detail-panel{margin-bottom:24px;border-top:4px solid}.detail-panel .chart-wrap{height:260px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}th{padding:9px 10px;text-align:left;border-bottom:2px solid var(--border);color:var(--muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}td{padding:10px;border-bottom:1px solid var(--border)}tr.total-row{background:#f1f5f9;font-weight:800}tr.total-row td{border-top:2px solid var(--border);border-bottom:none}tr[data-clickable]:hover{background:#f8fafc}tr[data-clickable]{cursor:pointer;transition:background .15s}
+.footer{text-align:center;color:var(--dim);font-size:11px;margin-top:18px;padding-bottom:40px}
+.alerts-section{margin-bottom:24px}.alert-card{border-radius:12px;padding:16px 20px;margin-bottom:10px;border-left:4px solid;box-shadow:var(--shadow)}.alert-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}.alert-icon{font-size:18px}.alert-title{font-size:14px;font-weight:700}.alert-body{font-size:13px;color:var(--muted);line-height:1.6}.alert-body strong{color:var(--text)}.alert-action{margin-top:8px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;display:inline-block}
+.alert-danger{background:#fef2f2;border-color:#dc2626}.alert-danger .alert-title{color:#dc2626}.alert-danger .alert-action{background:#fee2e2;color:#dc2626}
+.alert-warning{background:#fffbeb;border-color:#ca8a04}.alert-warning .alert-title{color:#ca8a04}.alert-warning .alert-action{background:#fef9c3;color:#ca8a04}
+.alert-success{background:#f0fdf4;border-color:#16a34a}.alert-success .alert-title{color:#16a34a}.alert-success .alert-action{background:#dcfce7;color:#16a34a}
+.alert-info{background:#f0f9ff;border-color:#0369a1}.alert-info .alert-title{color:#0369a1}.alert-info .alert-action{background:#e0f2fe;color:#0369a1}
+.hist-change{font-weight:700;font-size:11px}.hist-up{color:#16a34a}.hist-down{color:#dc2626}.hist-flat{color:#ca8a04}
+.clear-hist-btn{font-size:11px;color:var(--dim);cursor:pointer;border:none;background:none;font-family:inherit;text-decoration:underline;margin-top:8px}.clear-hist-btn:hover{color:var(--red)}
+@media(max-width:768px){.kpis{grid-template-columns:repeat(2,1fr)}.team-grid{grid-template-columns:1fr}.charts-row{grid-template-columns:1fr}.drop-zone{width:100%}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════════════════════════════
+// RENTA MAPPING: Plan → Renta mensual sin impuestos (precio × 0.837)
+// ═══════════════════════════════════════════════════════════
+const PLAN_RENTA = {
+  'AZUL 1': 319*0.837, 'AZUL1': 319*0.837,
+  'AZUL 2': 419*0.837, 'AZUL2': 419*0.837,
+  'AZUL 3': 529*0.837, 'AZUL3': 529*0.837,
+  'PLATA': 629*0.837,
+  'ORO': 699*0.837,
+  'BLACK': 799*0.837,
+  'PLATINO': 999*0.837,
+  'DIAMANTE': 1259*0.837,
+  'TITANIO': 1499*0.837,
+};
+function getRenta(plan){ var k=(plan||'').toUpperCase().trim(); return PLAN_RENTA[k]||419*0.837; }
+
+// Supervisores válidos (excluir Jonathan y Fatima)
+const VALID_SUPS = [
+  'JESSICA ITZEL PEREZ MARTINEZ',
+  'MARIA FERNANDA LOPEZ CERRITEÑO',
+  'MARCO ANTONIO BECERRA OLGUIN',
+  'ANGELICA GUADALUPE CORDERO COSTILLA'
+];
+function isValidSup(name){ var n=(name||'').toUpperCase().trim(); return VALID_SUPS.some(function(s){return n===s}); }
+
+const TC=['#ea580c','#0369a1','#16a34a','#7c3aed','#dc2626','#ca8a04','#0891b2','#be185d'];
+const TBG=['#fff7ed','#f0f9ff','#f0fdf4','#f5f3ff','#fef2f2','#fefce8','#ecfeff','#fdf2f8'];
+const TBDR=['#fed7aa','#bae6fd','#bbf7d0','#ddd6fe','#fecaca','#fef08a','#a5f3fc','#fbcfe8'];
+const SK='expertcell_yelitza_hist_v2';
+let S={screen:'upload',data:null,mode:'tendencia',selected:null,tab:'dashboard',history:loadH()};
+let charts={};
+function loadH(){try{return JSON.parse(localStorage.getItem(SK))||[]}catch(e){return[]}}
+function saveH(h){localStorage.setItem(SK,JSON.stringify(h))}
+function r1(v){return Math.round(v*10)/10}
+function fmtK(v){if(!v||!isFinite(v))return'$0';return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+(v/1e3).toFixed(1)+'K'}
+function fmtD(d){const dt=typeof d==='string'?new Date(d+'T12:00:00'):d;return['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][dt.getMonth()]+' '+dt.getDate()}
+function lds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getRate(s){if(S.mode==='conservador')return s.total/S.data.effWorked;if(S.mode==='tendencia')return s.wL;return s.wL*1.1}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1).toLowerCase()}
+
+function render(){const a=document.getElementById('app');if(S.screen==='upload')renderUpload(a);else if(S.screen==='loading')a.innerHTML='<div class="container loading"><div class="spinner"></div><p style="color:var(--muted)">Procesando...</p></div>';else renderDash(a)}
+
+function renderUpload(a){
+  const hc=S.history.length;
+  a.innerHTML='<div class="container upload-screen"><h1>📊 Proyección — Sub Yelitza</h1><p>ExpertCell — Dashboard por Equipos · CDMX</p><div class="drop-zone" id="dz"><div class="icon">📁</div><h3>Sube tu archivo Layout</h3><span>Arrastra o haz clic (.xlsx)</span><input type="file" id="fi" accept=".xlsx,.xls"></div><p class="upload-note">Hoja: <strong>"Hoja1"</strong> con columnas FECHA DE VENTA, EJECUTIVO, SUPERVISOR, PLAN<br>Solo supervisores: Itzel, Fer, Marco, Angélica. Sáb = ½ día.</p>'+(hc?'<div class="hist-note">📊 <strong>'+hc+' corte'+(hc>1?'s':'')+' en historial</strong>.<br><button class="clear-hist-btn" onclick="if(confirm(\'Borrar?\')){{localStorage.removeItem(\''+SK+'\');S.history=[];render()}}">Borrar historial</button></div>':'')+'</div>';
+  const z=document.getElementById('dz'),fi=document.getElementById('fi');
+  z.onclick=function(){fi.click()};z.ondragover=function(e){e.preventDefault();z.classList.add('dragover')};z.ondragleave=function(){z.classList.remove('dragover')};z.ondrop=function(e){e.preventDefault();z.classList.remove('dragover');if(e.dataTransfer.files[0])proc(e.dataTransfer.files[0])};fi.onchange=function(e){if(e.target.files[0])proc(e.target.files[0])};
+}
+
+function proc(file){S.screen='loading';render();var r=new FileReader();r.onload=function(e){try{var wb=XLSX.read(e.target.result,{type:'array',cellDates:false});var sn=wb.SheetNames.find(function(n){return n==='Hoja1'})||wb.SheetNames[0];var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{raw:false,dateNF:'yyyy-mm-dd'});S.data=processData(rows);saveSnap(S.data);S.screen='dashboard';S.tab='dashboard';render();setTimeout(renderCharts,100)}catch(err){alert('Error: '+err.message);S.screen='upload';render()}};r.readAsArrayBuffer(file)}
+
+function parseDate(f){if(f instanceof Date)return new Date(f.getFullYear(),f.getMonth(),f.getDate());if(typeof f==='number'){var ep=new Date(1899,11,30);var d=new Date(ep.getTime()+f*864e5);return new Date(d.getFullYear(),d.getMonth(),d.getDate())}if(typeof f==='string'){var p=f.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(p)return new Date(+p[1],+p[2]-1,+p[3]);var p2=f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(p2)return new Date(+p2[3],+p2[1]-1,+p2[2]);return new Date(f)}return new Date(f)}
+
+function processData(rows){
+  // Map column names (Layout format)
+  rows.forEach(function(r){
+    r.Fecha = r['FECHA DE VENTA'] || r.Fecha;
+    r.Supervisor = r['SUPERVISOR'] || r.Supervisor;
+    r.EJECUTIVO = r['EJECUTIVO'] || r.Ejecutivo;
+    r.PLAN = r['PLAN'] || r.Plan || '';
+    r._date = parseDate(r.Fecha);
+    r._dow = r._date.getDay();
+    r.RENTA = getRenta(r.PLAN);
+  });
+  // Filter valid supervisors only
+  rows = rows.filter(function(r){ return r.Supervisor && !isNaN(r._date.getTime()) && isValidSup(r.Supervisor); });
+
+  var allDates=[...new Set(rows.map(function(r){return lds(r._date)}))].sort();
+  var totalSales=rows.length, totalRenta=rows.reduce(function(s,r){return s+r.RENTA},0);
+  var effWorked=0;allDates.forEach(function(d){effWorked+=new Date(d+'T12:00:00').getDay()===6?.5:1});
+  var weekDates={};allDates.forEach(function(d){var dt=new Date(d+'T12:00:00');var ws=new Date(dt);ws.setDate(dt.getDate()-((dt.getDay()+6)%7));var wk=lds(ws);if(!weekDates[wk])weekDates[wk]=[];weekDates[wk].push(d)});
+  var weekKeys=Object.keys(weekDates).sort();
+  var lastDate=new Date(allDates[allDates.length-1]+'T12:00:00');var year=lastDate.getFullYear(),month=lastDate.getMonth();
+  var lastDay=new Date(year,month+1,0).getDate();var remainingDates=[];
+  for(var day=lastDate.getDate()+1;day<=lastDay;day++){var dd=new Date(year,month,day);if(dd.getDay()===0)continue;remainingDates.push({date:dd,isSat:dd.getDay()===6})}
+  var effRemaining=remainingDates.reduce(function(s,d){return s+(d.isSat?.5:1)},0);
+  var nm=month+1>11?0:month+1,ny=month+1>11?year+1:year;var dNM=new Date(ny,nm+1,0).getDate();
+  var effNM=0,nmWD=0,nmSat=0;for(var day2=1;day2<=dNM;day2++){var dd2=new Date(ny,nm,day2);var dow=dd2.getDay();if(!dow)continue;if(dow===6){effNM+=.5;nmSat++}else{effNM++;nmWD++}}
+  var MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var supMap={};rows.forEach(function(r){var sup=r.Supervisor;if(!supMap[sup])supMap[sup]={name:sup,rows:[],centro:'CDMX',agents:new Set()};supMap[sup].rows.push(r);if(r.EJECUTIVO)supMap[sup].agents.add(r.EJECUTIVO)});
+  var supervisors=Object.values(supMap).map(function(s,idx){
+    var total=s.rows.length,renta=s.rows.reduce(function(sum,r){return sum+r.RENTA},0),agents=s.agents.size||1,avgRenta=total>0?renta/total:0;
+    var dailyMap={};s.rows.forEach(function(r){var d=lds(r._date);if(!dailyMap[d])dailyMap[d]={v:0,renta:0};dailyMap[d].v++;dailyMap[d].renta+=r.RENTA});
+    var daily=allDates.map(function(d){return{date:d,label:fmtD(d),ventas:dailyMap[d]?dailyMap[d].v:0,renta:dailyMap[d]?dailyMap[d].renta:0,isSat:new Date(d+'T12:00:00').getDay()===6}});
+    var weeklyAvg=weekKeys.map(function(wk){var dates=weekDates[wk];var sales=dates.reduce(function(sum,d){return sum+(dailyMap[d]?dailyMap[d].v:0)},0);var eff=dates.reduce(function(sum,d){return sum+(new Date(d+'T12:00:00').getDay()===6?.5:1)},0);return{week:wk,sales:sales,effDays:eff,avg:eff>0?sales/eff:0}});
+    var w1=weeklyAvg[0]?weeklyAvg[0].avg:0,w2=weeklyAvg.length>1?weeklyAvg[1].avg:w1,wL=weeklyAvg[weeklyAvg.length-1]?weeklyAvg[weeklyAvg.length-1].avg:0;
+    var growth=w1>0?((wL-w1)/w1*100):0;var parts=s.name.split(' ');var short=s.name;if(parts.length>=3)short=cap(parts[0])+' '+cap(parts[parts.length-1]);
+    return{id:idx,name:s.name,short:short,centro:s.centro,agents:agents,total:total,renta:renta,avgRenta:avgRenta,daily:daily,weeklyAvg:weeklyAvg,w1:r1(w1),w2:r1(w2),wL:r1(wL),growth:growth,efficiency:total/agents};
+  });
+  supervisors.sort(function(a,b){return b.total-a.total});supervisors.forEach(function(s,i){s.colorIdx=i});
+  return{supervisors:supervisors,totalSales:totalSales,totalRenta:totalRenta,allDates:allDates,weekKeys:weekKeys,weekDates:weekDates,effWorked:effWorked,effRemaining:effRemaining,effNextMonth:effNM,remainingDates:remainingDates,currentMonthName:MN[month],nextMonthName:MN[nm],nextMonthWeekdays:nmWD,nextMonthSaturdays:nmSat,year:year,month:month,lastDate:allDates[allDates.length-1]};
+}
+
+function mkProj(){return S.data.supervisors.map(function(s){var rate=getRate(s);var mc=s.total+Math.round(rate*S.data.effRemaining);var nm=Math.round(rate*S.data.effNextMonth);return Object.assign({},s,{rate:r1(rate),monthClose:mc,nextMonth:nm,rentaMC:mc*s.avgRenta,rentaNM:nm*s.avgRenta})})}
+
+function saveSnap(data){var cut=data.lastDate;var idx=S.history.findIndex(function(h){return h.cutDate===cut});var snap={cutDate:cut,monthName:data.currentMonthName,year:data.year,totalSales:data.totalSales,totalRenta:data.totalRenta,effWorked:data.effWorked,teams:data.supervisors.map(function(s){return{name:s.name,short:s.short,centro:s.centro,agents:s.agents,total:s.total,renta:s.renta,wL:s.wL,w1:s.w1,growth:s.growth,efficiency:s.efficiency,avgRenta:s.avgRenta}})};if(idx>=0)S.history[idx]=snap;else S.history.push(snap);S.history.sort(function(a,b){return a.cutDate.localeCompare(b.cutDate)});saveH(S.history)}
+
+function genAlerts(P){var alerts=[],prev=S.history.length>=2?S.history[S.history.length-2]:null;
+P.forEach(function(s){var pt=prev?prev.teams.find(function(t){return t.name===s.name}):null;
+if(s.wL<s.w1&&s.growth<-15){var sug='Revisar rotación de agentes o campañas.';if(s.agents>=15&&s.efficiency<5)sug='Tiene '+s.agents+' agentes pero baja eficiencia ('+s.efficiency.toFixed(1)+' vta/agt). Reforzar capacitación.';alerts.push({type:'danger',icon:'🔴',title:s.short+' — Tendencia a la baja',body:'Ritmo: <strong>'+s.w1+'</strong> → <strong>'+s.wL+'/día eff</strong> ('+s.growth.toFixed(0)+'%). Proy cierre: <strong>'+s.monthClose+' vtas</strong>, renta: <strong>'+fmtK(s.rentaMC)+'</strong>.',suggestion:sug})}
+if(pt&&s.wL<pt.wL*.85)alerts.push({type:'warning',icon:'🟡',title:s.short+' — Bajó vs corte anterior',body:'Antes: <strong>'+pt.wL+'/día</strong>, ahora: <strong>'+s.wL+'/día</strong> (-'+((1-s.wL/pt.wL)*100).toFixed(0)+'%).',suggestion:'Comparar campañas y asistencia.'});
+if(s.growth>40&&s.wL>=6)alerts.push({type:'success',icon:'🟢',title:s.short+' — Excelente crecimiento',body:'De <strong>'+s.w1+'</strong> a <strong>'+s.wL+'/día eff</strong> (+'+s.growth.toFixed(0)+'%). Renta bimestral: <strong>'+fmtK(s.rentaMC+s.rentaNM)+'</strong>.',suggestion:'Replicar lo que hace este equipo.'});
+if(pt&&s.wL>pt.wL*1.2&&s.growth>0)alerts.push({type:'success',icon:'📈',title:s.short+' — Mejoró vs anterior',body:'De <strong>'+pt.wL+'</strong> a <strong>'+s.wL+'/día eff</strong> (+'+((s.wL/pt.wL-1)*100).toFixed(0)+'%).',suggestion:'Fijar metas más ambiciosas.'});
+if(s.agents>=15&&s.efficiency<4)alerts.push({type:'warning',icon:'⚡',title:s.short+' — Baja eficiencia',body:'<strong>'+s.agents+' agentes</strong>, solo <strong>'+s.efficiency.toFixed(1)+' vta/agt</strong>. Renta/vta: <strong>$'+s.avgRenta.toFixed(0)+'</strong>.',suggestion:'Coaching individual a agentes de bajo rendimiento.'});
+var mx=Math.max.apply(null,s.daily.map(function(x){return x.ventas})),mn=Math.min.apply(null,s.daily.map(function(x){return x.ventas}));
+if(mx>0&&mn<=1&&mx>=10)alerts.push({type:'info',icon:'📊',title:s.short+' — Alta variabilidad',body:'De <strong>'+mn+'</strong> a <strong>'+mx+' vtas/día</strong>.',suggestion:'Estabilizar piso arriba de 3/día.'});
+});
+if(prev){var tr=P.reduce(function(s,p){return s+p.rate},0),ptr=prev.teams.reduce(function(s,t){return s+t.wL},0),gc=((tr-ptr)/ptr*100);if(Math.abs(gc)>5)alerts.unshift({type:gc>0?'success':'warning',icon:gc>0?'📈':'📉',title:'Operación global '+(gc>0?'al alza':'a la baja'),body:'Ritmo: <strong>'+r1(ptr)+'</strong> → <strong>'+r1(tr)+' vtas/día eff</strong> ('+(gc>0?'+':'')+gc.toFixed(1)+'%). Renta actual: <strong>'+fmtK(S.data.totalRenta)+'</strong>.',suggestion:gc>0?'Replicar lo que funciona.':'Revisión operativa urgente.'})}
+return alerts}
+
+function renderDash(app){var d=S.data,P=mkProj();
+var tMC=P.reduce(function(s,p){return s+p.monthClose},0),tNM=P.reduce(function(s,p){return s+p.nextMonth},0);
+var tRMC=P.reduce(function(s,p){return s+p.rentaMC},0),tRNM=P.reduce(function(s,p){return s+p.rentaNM},0);
+var wdW=d.allDates.filter(function(x){return new Date(x+'T12:00:00').getDay()!==6}).length;
+var satW=d.allDates.filter(function(x){return new Date(x+'T12:00:00').getDay()===6}).length;
+var remWD=d.remainingDates.filter(function(r){return!r.isSat}).length,remSat=d.remainingDates.filter(function(r){return r.isSat}).length;
+var alerts=genAlerts(P);
+var mc={conservador:{l:'Conservador',c:'#ea580c',bg:'#fff7ed',desc:'Prom. mes'},tendencia:{l:'Tendencia',c:'#0369a1',bg:'#f0f9ff',desc:'Ritmo últ. semana'},optimista:{l:'Optimista',c:'#16a34a',bg:'#f0fdf4',desc:'Últ. sem +10%'}};
+var cm=d.currentMonthName,nmn=d.nextMonthName,cms=cm.substring(0,3),nms=nmn.substring(0,3);
+var h='<div class="top-bar"><button class="top-btn '+(S.tab==='dashboard'?'active':'')+'" onclick="S.tab=\'dashboard\';render();setTimeout(renderCharts,50)">📊 Dashboard</button><button class="top-btn '+(S.tab==='alerts'?'active':'')+'" onclick="S.tab=\'alerts\';render()">🔔 Alertas'+(alerts.length?' ('+alerts.length+')':'')+'</button><button class="top-btn '+(S.tab==='history'?'active':'')+'" onclick="S.tab=\'history\';render();setTimeout(renderCharts,50)">📅 Historial'+(S.history.length?' ('+S.history.length+')':'')+'</button><button class="top-btn" onclick="S.screen=\'upload\';S.data=null;S.selected=null;render()">📁 Nuevo</button></div>';
+h+='<div class="container" style="margin-top:52px"><div class="header"><div class="header-card"><h1>🔶 Proyección Sub Yelitza — ExpertCell</h1><p>'+cm+' – '+nmn+' '+d.year+' · '+d.supervisors.length+' Sups · '+d.supervisors.reduce(function(s,x){return s+x.agents},0)+' Ejecutivos · Coord: Marco Olguin · Sáb = ½ día</p></div></div>';
+h+='<div class="scenarios">'+Object.entries(mc).map(function(e){var k=e[0],v=e[1];return'<button class="sc-btn '+(S.mode===k?'active':'')+'" style="'+(S.mode===k?'border-color:'+v.c+';background:'+v.bg+';color:'+v.c:'')+'" onclick="S.mode=\''+k+'\';render();setTimeout(renderCharts,50)">'+v.l+'<small>'+v.desc+'</small></button>'}).join('')+'</div>';
+h+='<div class="info-pills"><div class="pill">'+cm+' trabajados: <strong>'+d.effWorked+' días eff</strong> ('+wdW+' L-V + '+satW+' sáb×0.5)</div><div class="pill">'+cm+' restantes: <strong>'+d.effRemaining+' días eff</strong> ('+remWD+' L-V + '+remSat+' sáb×0.5)</div><div class="pill">'+nmn+': <strong>'+d.effNextMonth+' días eff</strong> ('+d.nextMonthWeekdays+' L-V + '+d.nextMonthSaturdays+' sáb×0.5)</div></div>';
+
+if(S.tab==='alerts'){if(!alerts.length)h+='<div class="card mb-24"><div style="text-align:center;padding:40px;color:var(--dim)">✅ Sin alertas.</div></div>';else{h+='<div class="alerts-section"><div class="card mb-24"><h3>🔔 '+alerts.length+' Alerta'+(alerts.length>1?'s':'')+'</h3><div class="subtitle">Basadas en tendencias'+(S.history.length>=2?' y cortes anteriores':'')+'</div></div>';alerts.forEach(function(a){h+='<div class="alert-card alert-'+a.type+'"><div class="alert-header"><span class="alert-icon">'+a.icon+'</span><span class="alert-title">'+a.title+'</span></div><div class="alert-body">'+a.body+'</div><div class="alert-action">💡 '+a.suggestion+'</div></div>'});h+='</div>'}}
+else if(S.tab==='history'){h+=renderHistTab()}
+else{
+var crit=alerts.filter(function(a){return a.type==='danger'||a.type==='success'}).slice(0,3);
+if(crit.length){h+='<div class="alerts-section" style="margin-bottom:16px">';crit.forEach(function(a){h+='<div class="alert-card alert-'+a.type+'" style="padding:12px 16px;margin-bottom:8px"><div class="alert-header" style="margin-bottom:2px"><span class="alert-icon">'+a.icon+'</span><span class="alert-title" style="font-size:13px">'+a.title+'</span></div><div class="alert-body" style="font-size:12px">'+a.body+'</div></div>'});if(alerts.length>crit.length)h+='<div style="text-align:center;margin-top:4px"><button class="top-btn" style="font-size:12px" onclick="S.tab=\'alerts\';render()">Ver '+alerts.length+' alertas →</button></div>';h+='</div>'}
+
+h+='<div class="kpis">'+[{l:'Ventas '+cms+' (actual)',v:d.totalSales.toLocaleString(),sub:'Renta: '+fmtK(d.totalRenta),c:'#ea580c',bg:'#fff7ed'},{l:'Cierre '+cms+' (proy)',v:tMC.toLocaleString(),sub:'Renta: '+fmtK(tRMC),c:'#f97316',bg:'#ffedd5'},{l:'Ventas '+nms+' (proy)',v:tNM.toLocaleString(),sub:'Renta: '+fmtK(tRNM),c:'#0369a1',bg:'#f0f9ff'},{l:'Renta Bimestre',v:fmtK(tRMC+tRNM),sub:'Ventas: '+(tMC+tNM).toLocaleString(),c:'#16a34a',bg:'#f0fdf4'}].map(function(k){return'<div class="kpi" style="background:'+k.bg+';border-color:'+k.c+'"><div class="kpi-label">'+k.l+'</div><div class="kpi-value" style="color:'+k.c+'">'+k.v+'</div><div class="kpi-sub">'+k.sub+'</div></div>'}).join('')+'</div>';
+
+h+='<div class="team-grid">'+P.map(function(s){var col=TC[s.colorIdx],bg=TBG[s.colorIdx],bdr=TBDR[s.colorIdx],isSel=S.selected===s.id;var bBg=s.growth>30?'#f0fdf4':s.growth>0?'#fefce8':'#fef2f2';var bCol=s.growth>30?'#16a34a':s.growth>0?'#ca8a04':'#dc2626';
+return'<div class="team-card'+(isSel?' active':'')+'" style="'+(isSel?'background:'+bg+';border-color:'+col:'')+'" onclick="S.selected='+(isSel?'null':s.id)+';render();setTimeout(renderCharts,50)"><div class="tc-header"><div><div class="tc-name" style="color:'+col+'">'+s.short+'</div><div class="tc-sub">'+s.agents+' ejecutivos</div></div><span class="tc-badge" style="background:'+bBg+';color:'+bCol+'">'+(s.growth>0?'↑':'↓')+Math.abs(s.growth).toFixed(0)+'%</span></div><div class="tc-stats">'+[{l:cms+' actual',v:s.total,sub:fmtK(s.renta)},{l:'Cierre '+cms,v:s.monthClose,sub:fmtK(s.rentaMC)},{l:nms,v:s.nextMonth,sub:fmtK(s.rentaNM)}].map(function(x){return'<div class="tc-stat" style="background:'+bg+';border-color:'+bdr+'"><div class="tc-stat-label">'+x.l+'</div><div class="tc-stat-value" style="color:'+col+'">'+x.v+'</div><div class="tc-stat-sub">'+x.sub+'</div></div>'}).join('')+'</div><div class="tc-footer"><span>Prom/día: <strong style="color:'+col+'">'+s.rate+'</strong></span><span>·</span><span>Renta/vta: <strong>$'+s.avgRenta.toFixed(0)+'</strong></span><span>·</span><span>Efic: <strong>'+s.efficiency.toFixed(1)+'</strong> vta/agt</span></div></div>'}).join('')+'</div>';
+
+if(S.selected!==null){var ss=P.find(function(p){return p.id===S.selected});if(ss){var col2=TC[ss.colorIdx];h+='<div class="card detail-panel mb-24" style="border-top-color:'+col2+'"><h3 style="color:'+col2+'">📈 '+ss.short+'</h3><div class="subtitle">'+ss.agents+' ejec · Tendencia: '+ss.w1+' → '+ss.w2+' → '+ss.wL+'/día eff · Renta/vta: $'+ss.avgRenta.toFixed(0)+'</div><div class="chart-wrap"><canvas id="chartDetail"></canvas></div></div>'}}
+
+h+='<div class="charts-row"><div class="card"><h3>Ranking — '+cm+' + Proyección</h3><div class="subtitle">Sólido = real · Claro = proyectado</div><div class="chart-wrap"><canvas id="chartRanking"></canvas></div></div><div class="card"><h3>Evolución Semanal (prom/día eff)</h3><div class="subtitle">Sáb = ½ día</div><div class="chart-wrap"><canvas id="chartWeekly"></canvas></div></div></div>';
+h+='<div class="card mb-24"><h3>Renta Proyectada: Cierre '+cm+' vs '+nmn+'</h3><div class="subtitle">Escenario '+mc[S.mode].l+' · Renta sin impuestos (precio × 0.837)</div><div class="chart-wrap"><canvas id="chartRenta"></canvas></div></div>';
+
+h+='<div class="card mb-24"><h3>📋 Tabla Resumen</h3><div class="table-wrap"><table><thead><tr>'+['Supervisor','Agts',cms+' Act','Renta Act','Prom/Día','Tend.','Cierre '+cms,'Renta C.'+cms,nms,'Renta '+nms,'Renta Bim.'].map(function(x){return'<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>';
+P.forEach(function(s){var col3=TC[s.colorIdx],isSel=S.selected===s.id,bc=s.growth>30?'#16a34a':s.growth>0?'#ca8a04':'#dc2626';
+h+='<tr data-clickable onclick="S.selected='+(isSel?'null':s.id)+';render();setTimeout(renderCharts,50)" style="'+(isSel?'background:'+TBG[s.colorIdx]:'')+'"><td style="font-weight:700;color:'+col3+'">'+(isSel?'▸ ':'')+s.short+'</td><td style="text-align:center">'+s.agents+'</td><td style="font-weight:700">'+s.total+'</td><td>'+fmtK(s.renta)+'</td><td>'+s.rate+'</td><td><span style="color:'+bc+';font-weight:700">'+(s.growth>0?'↑':'↓')+Math.abs(s.growth).toFixed(0)+'%</span> <span style="color:var(--dim);font-size:10px">'+s.w1+'→'+s.wL+'</span></td><td style="font-weight:700;color:'+col3+'">'+s.monthClose+'</td><td>'+fmtK(s.rentaMC)+'</td><td style="font-weight:700;color:'+col3+'">'+s.nextMonth+'</td><td>'+fmtK(s.rentaNM)+'</td><td style="font-weight:800;color:'+col3+'">'+fmtK(s.rentaMC+s.rentaNM)+'</td></tr>'});
+h+='<tr class="total-row"><td>TOTAL</td><td style="text-align:center">'+d.supervisors.reduce(function(s,x){return s+x.agents},0)+'</td><td>'+d.totalSales+'</td><td>'+fmtK(d.totalRenta)+'</td><td></td><td></td><td style="color:#ea580c">'+tMC+'</td><td>'+fmtK(tRMC)+'</td><td style="color:#0369a1">'+tNM+'</td><td>'+fmtK(tRNM)+'</td><td style="color:#16a34a">'+fmtK(tRMC+tRNM)+'</td></tr></tbody></table></div></div>';
+}
+h+='<div class="footer">Sub Yelitza · Generado el '+new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})+' — Corte: '+fmtD(d.lastDate)+' — Renta sin impuestos (×0.837)</div></div>';
+app.innerHTML=h}
+
+function renderHistTab(){if(S.history.length<1)return'<div class="card mb-24"><div style="text-align:center;padding:40px;color:var(--dim)">📅 Sin historial aún.</div></div>';
+var tn=[...new Set(S.history.flatMap(function(h){return h.teams.map(function(t){return t.short})}))];
+var h='<div class="history-panel"><div class="card mb-24"><h3>📅 Historial ('+S.history.length+' cortes)</h3><div class="subtitle">Evolución del ritmo y renta por supervisor</div><div class="table-wrap"><table class="hist-table"><thead><tr><th>Corte</th><th>Ventas</th><th>Renta</th>';
+tn.forEach(function(t){h+='<th>'+t.split(' ')[0]+'</th>'});h+='</tr></thead><tbody>';
+S.history.forEach(function(snap,i){var prev=i>0?S.history[i-1]:null;h+='<tr><td style="font-weight:700">'+fmtD(snap.cutDate)+'</td><td style="font-weight:700">'+snap.totalSales;if(prev){var ch=snap.totalSales-prev.totalSales;h+=' <span class="hist-change '+(ch>0?'hist-up':'hist-down')+'">'+(ch>0?'+':'')+ch+'</span>'}h+='</td><td>'+fmtK(snap.totalRenta||0)+'</td>';
+tn.forEach(function(name){var team=snap.teams.find(function(t){return t.short===name});var pt=prev?prev.teams.find(function(t){return t.short===name}):null;if(team){h+='<td>'+team.wL+'/día';if(pt){var ch2=team.wL-pt.wL;h+=' <span class="hist-change '+(ch2>0?'hist-up':ch2<0?'hist-down':'hist-flat')+'">'+(ch2>0?'+':'')+r1(ch2)+'</span>'}h+='</td>'}else h+='<td>-</td>'});h+='</tr>'});
+h+='</tbody></table></div><button class="clear-hist-btn" onclick="if(confirm(\'Borrar?\')){localStorage.removeItem(\''+SK+'\');S.history=[];render()}">🗑 Borrar historial</button></div>';
+if(S.history.length>=2)h+='<div class="chart-wrap" style="height:320px"><canvas id="chartHistory"></canvas></div>';return h+'</div>'}
+
+function renderCharts(){Object.values(charts).forEach(function(c){c.destroy()});charts={};if(!S.data)return;
+var d=S.data,P=mkProj();Chart.defaults.font.family="'DM Sans',sans-serif";
+
+if(S.selected!==null&&S.tab==='dashboard'){var s=P.find(function(p){return p.id===S.selected});var ctx=document.getElementById('chartDetail');
+if(s&&ctx){var col=TC[s.colorIdx];var labels=s.daily.map(function(x){return x.isSat?x.label+'*':x.label}).concat(d.remainingDates.map(function(r){return fmtD(lds(r.date))+(r.isSat?'*':'')}));
+var realD=s.daily.map(function(x){return x.ventas}).concat(d.remainingDates.map(function(){return null}));
+var projD=s.daily.map(function(){return null}).concat(d.remainingDates.map(function(r){return r.isSat?Math.round(s.rate*.5):Math.round(s.rate)}));
+charts.detail=new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[{label:'Real',data:realD,backgroundColor:col,borderRadius:4,maxBarThickness:24},{label:'Proyectado',data:projD,backgroundColor:col+'60',borderRadius:4,maxBarThickness:24}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},datalabels:{display:true,anchor:'end',align:'top',font:{size:9,weight:700},color:'#475569',formatter:function(v){return v||''}}},scales:{x:{grid:{display:false},ticks:{font:{size:9},maxRotation:45}},y:{grid:{color:'#e2e8f0'}}}},plugins:[ChartDataLabels]})}}
+
+var rkCtx=document.getElementById('chartRanking');
+if(rkCtx){charts.ranking=new Chart(rkCtx,{type:'bar',data:{labels:P.map(function(s){return s.short}),datasets:[{label:'Actual',data:P.map(function(s){return s.total}),backgroundColor:'#ea580c',maxBarThickness:22},{label:'Proy',data:P.map(function(s){return s.monthClose-s.total}),backgroundColor:'#ea580c40',borderRadius:{topRight:4,bottomRight:4},maxBarThickness:22}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},datalabels:{display:true,anchor:'center',align:'center',font:{size:10,weight:700},color:function(ctx2){return ctx2.datasetIndex===0?'#fff':'#475569'},formatter:function(v){return v||''}}},scales:{x:{stacked:true,grid:{color:'#e2e8f0'}},y:{stacked:true,grid:{display:false},ticks:{font:{size:11,weight:600}}}}},plugins:[ChartDataLabels]})}
+
+var wkCtx=document.getElementById('chartWeekly');
+if(wkCtx){charts.weekly=new Chart(wkCtx,{type:'bar',data:{labels:d.weekKeys.map(function(_,i){return'Sem '+(i+1)}),datasets:P.map(function(s){return{label:s.short.split(' ')[0],data:s.weeklyAvg.map(function(w){return r1(w.avg)}),backgroundColor:TC[s.colorIdx],borderRadius:3,maxBarThickness:14}})},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}},datalabels:{display:true,anchor:'end',align:'top',font:{size:8,weight:700},color:function(ctx3){return TC[P[ctx3.datasetIndex]?P[ctx3.datasetIndex].colorIdx:0]||'#475569'},formatter:function(v){return v||''}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#e2e8f0'}}}},plugins:[ChartDataLabels]})}
+
+var rtCtx=document.getElementById('chartRenta');
+if(rtCtx){charts.renta=new Chart(rtCtx,{type:'bar',data:{labels:P.map(function(s){return s.short.split(' ')[0]}),datasets:[{label:'Cierre '+d.currentMonthName.substring(0,3),data:P.map(function(s){return Math.round(s.rentaMC)}),backgroundColor:'#ea580c',borderRadius:4,maxBarThickness:28},{label:d.nextMonthName,data:P.map(function(s){return Math.round(s.rentaNM)}),backgroundColor:'#0369a190',borderRadius:4,maxBarThickness:28}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},datalabels:{display:true,anchor:'end',align:'top',font:{size:9,weight:700},color:'#475569',formatter:function(v){return v?fmtK(v):''}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#e2e8f0'},ticks:{callback:function(v){return fmtK(v)}}}}},plugins:[ChartDataLabels]})}
+
+var histCtx=document.getElementById('chartHistory');
+if(histCtx&&S.history.length>=2){var tn=[...new Set(S.history.flatMap(function(h){return h.teams.map(function(t){return t.short})}))];
+charts.history=new Chart(histCtx,{type:'line',data:{labels:S.history.map(function(h){return fmtD(h.cutDate)}),datasets:tn.map(function(name,i){return{label:name.split(' ')[0],data:S.history.map(function(h){var t=h.teams.find(function(t){return t.short===name});return t?t.wL:null}),borderColor:TC[i%TC.length],backgroundColor:TC[i%TC.length]+'30',tension:.3,fill:false,pointRadius:5,borderWidth:2.5}})},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},datalabels:{display:true,anchor:'end',align:'top',font:{size:10,weight:700},color:function(ctx4){return TC[ctx4.datasetIndex%TC.length]},formatter:function(v){return v!=null?v:''}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#e2e8f0'},title:{display:true,text:'Ventas/día eff',font:{size:11}}}}},plugins:[ChartDataLabels]})}
+}
+render();
+</script>
+</body>
+</html>
